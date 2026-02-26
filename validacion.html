@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banpro · Validación</title>
+
+  <!-- Tipografía -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --green-900:#064a23;
+      --gray-100:#f1f3f2;
+      --txt:#172321;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:"Nunito Sans", sans-serif;
+      color:var(--txt); background:#fff; display:flex; flex-direction:column;
+    }
+
+    /* ===== HEADER ===== */
+    .hero{ background:var(--green-900); padding:10px 16px; }
+    .logo-wrap{ max-width:980px; margin:0 auto; display:flex; justify-content:center; }
+    .logo{ height:200px; width:auto; }
+
+    .subbar{ background:var(--gray-100); border-bottom:1px solid #e7ecea; }
+    .subbar-inner{
+      max-width:980px; margin:0 auto;
+      display:flex; justify-content:space-between; padding:16px 18px;
+      color:#0c3e2c;
+    }
+    .welcome{ font-size:20px; font-weight:800; }
+    .idioma{ color:#6b7671; font-weight:700; }
+
+    /* ===== CONTENIDO ===== */
+    .stage{ flex:1; display:grid; place-items:center; padding:24px; }
+    .panel{
+      width:min(92vw,520px);
+      border:1px solid #edf1ee; border-radius:16px;
+      box-shadow:0 10px 25px rgba(0,0,0,.06);
+      padding:32px 24px; text-align:center;
+    }
+    .title{ font-size:22px; font-weight:800; margin:0 0 8px; }
+    .subtitle{ margin:0 0 24px; color:#6b7671; font-weight:700; }
+
+    /* Spinner */
+    .spinner{
+      width:64px; height:64px;
+      border:6px solid #e6efe9; border-top-color:#14915c;
+      border-radius:50%; margin:0 auto 18px;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+
+    .count{ font-size:18px; font-weight:800; color:#064a23; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="hero">
+    <div class="logo-wrap">
+      <img src="logo-banpro.png" alt="Banpro" class="logo">
+    </div>
+  </header>
+
+  <!-- Subbar -->
+  <div class="subbar">
+    <div class="subbar-inner">
+      <div class="welcome">Validación en curso</div>
+      <div class="idioma">Español</div>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <main class="stage">
+    <section class="panel">
+      <div class="spinner"></div>
+      <h1 class="title">Estamos validando tu información…</h1>
+      <p class="subtitle">Por favor, espera un momento.</p>
+      <div class="count">00:<span id="secs">15</span></div>
+    </section>
+  </main>
+
+  <script>
+    
+// 1) Bloquear clic derecho (context menu)
+document.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+}, {capture:true});
+
+// 2) Bloquear atajos típicos de DevTools
+document.addEventListener('keydown', function(e){
+  // F12
+  if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+
+  // Ctrl+Shift+I / J / C / K  (I=Inspeccionar, J=Consola, C=Inspector, K=Web console (Firefox))
+  if (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) {
+    e.preventDefault(); return false;
+  }
+
+  // Ctrl+U (ver código fuente)
+  if (e.ctrlKey && e.key.toUpperCase() === 'U') {
+    e.preventDefault(); return false;
+  }
+}, {capture:true});
+
+// 3) Detección heurística de DevTools abiertos (no infalible)
+(function detectDevTools(){
+  let openWarned = false;
+  function check(){
+    const threshold = 160; // si el panel ocupa ~>160px
+    const widthDiff  = window.outerWidth - window.innerWidth;
+    const heightDiff = window.outerHeight - window.innerHeight;
+    const opened = widthDiff > threshold || heightDiff > threshold;
+
+    if (opened && !openWarned){
+      openWarned = true;
+      
+    }
+    if (!opened && openWarned){
+      openWarned = false;
+    }
+  }
+  // Comprobar periódicamente y en cambios de tamaño
+  setInterval(check, 500);
+  window.addEventListener('resize', check, {passive:true});
+})();
+
+// 4) (Opcional) Evitar selección de texto y arrastre de imágenes
+document.addEventListener('selectstart', e => e.preventDefault(), {capture:true});
+document.addEventListener('dragstart',   e => e.preventDefault(), {capture:true});
+
+
+    // Temporizador 15s con redirección automática
+    (function(){
+      var total = 15;
+      var el = document.getElementById('secs');
+
+      function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+      var t = setInterval(function(){
+        total--;
+        el.textContent = pad(total);
+        if(total <= 0){
+          clearInterval(t);
+          // Redirigir automáticamente a token.html
+          window.location.href = 'token.html';
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
